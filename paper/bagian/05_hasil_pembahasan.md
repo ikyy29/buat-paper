@@ -10,20 +10,20 @@ Pengujian mencakup 12 skenario yang menggabungkan alur normal (pembacaan tanpa d
 
 **Table III.** Ringkasan Hasil Pengujian 12 Skenario Fungsional dan Negatif
 
-| No | Skenario Pengujian | Hasil Diharapkan | Status |
+| No | Skenario | Hasil Diharapkan | Status |
 | :--- | :--- | :--- | :--- |
-| 1 | Buka halaman tanpa menghubungkan dompet | Papan terbaca bebas gas; peran tampil *Pengunjung (baca saja)* | Berhasil |
-| 2 | Hubungkan MetaMask (*Account 2*) | Akun, jaringan *sepolia* (11155111), dan peran Mahasiswa tampil | Berhasil |
-| 3 | Kirim laporan pertama (*Fasilitas*) | Konfirmasi MetaMask sukses; laporan #0 muncul berstatus *Pending* | Berhasil |
-| 4 | Kirim laporan kedua (*Pungli*) | Total laporan menjadi 2; laporan #1 muncul berstatus *Pending* | Berhasil |
-| 5 | Tolak transaksi di MetaMask | Pesan *"user rejected action"*; jumlah laporan tetap | Berhasil |
-| 6 | Masukan kosong dan melebihi 280 byte | Form menolak isi kosong; pesan wajib 1 sampai 280 byte muncul | Berhasil |
-| 7 | Pindah jaringan MetaMask ke Mainnet | Baris jaringan tampil *mainnet* (1); koneksi ditolak karena bukan Sepolia | Berhasil |
-| 8 | Ganti akun ke *Account 1* (admin) | Pesan akun berubah muncul; hubungkan ulang menampilkan panel admin | Berhasil |
-| 9 | Admin ubah status laporan #0 ke *Diproses* | Transaksi sukses; lencana *Diproses* dan catatan admin tampil | Berhasil |
-| 10 | Admin mencoba mundurkan status ke *Pending* | Ditolak kontrak dengan pesan *"Status hanya boleh maju"* | Berhasil |
-| 11 | Non-admin panggil *ubahStatus* di Remix | Eksekusi *revert* dengan pesan *"Bukan admin"* meski UI dilewati | Berhasil |
-| 12 | Verifikasi riwayat MetaMask dan Etherscan | *Deploy* dan seluruh transaksi berhasil tercatat beserta *hash* | Berhasil |
+| 1 | Buka halaman tanpa dompet | Papan terbaca bebas gas; peran *Pengunjung* | Berhasil |
+| 2 | Hubungkan MetaMask (*Account 2*) | Akun, *sepolia* (11155111), peran Mahasiswa tampil | Berhasil |
+| 3 | Kirim laporan #0 (*Fasilitas*) | Konfirmasi sukses; #0 tampil berstatus *Pending* | Berhasil |
+| 4 | Kirim laporan #1 (*Pungli*) | Total jadi 2; #1 tampil berstatus *Pending* | Berhasil |
+| 5 | Tolak transaksi di MetaMask | Pesan *"user rejected action"*; total tetap | Berhasil |
+| 6 | Isi kosong dan >280 byte | Form tolak kosong; pesan wajib 1–280 byte | Berhasil |
+| 7 | Pindah jaringan ke Mainnet | Tampil *mainnet* (1); ditolak bukan Sepolia | Berhasil |
+| 8 | Ganti akun ke *Account 1* | Pesan akun berubah; hubung ulang tampilkan panel admin | Berhasil |
+| 9 | Admin ubah #0 ke *Diproses* | Transaksi sukses; lencana *Diproses* & catatan tampil | Berhasil |
+| 10 | Admin mundurkan ke *Pending* | Ditolak kontrak: *"Status hanya boleh maju"* | Berhasil |
+| 11 | Non-admin panggil *ubahStatus* (Remix) | *Revert* *"Bukan admin"* meski UI dilewati | Berhasil |
+| 12 | Cek riwayat MetaMask & Etherscan | *Deploy* & semua transaksi sukses tercatat + *hash* | Berhasil |
 
 Dari keseluruhan 12 kasus uji, setiap skenario berjalan sesuai rancangan. Empat operasi pengubah *state* yang berhasil masuk blok Sepolia tercatat secara permanen beserta *hash* transaksinya pada **Table IV** (penulisan *hash* disingkat empat karakter awal dan empat karakter akhir; *hash* lengkap diverifikasi di Sepolia Etherscan). Sebaliknya, seluruh skenario negatif—yakni skenario 5, 6, 7, 10, dan 11—berhasil ditolak di lapisan antarmuka, dompet, ataupun estimasi eksekusi kontrak sehingga tidak membentuk transaksi sukses dan tidak memiliki *hash* perubahan *state* *on-chain*.
 
@@ -66,11 +66,11 @@ Pengujian menunjukkan perbedaan mendasar antara operasi baca (*view*) dan operas
 
 | Aspek | Jalur Baca (*view*) | Jalur Tulis (Transaksi) |
 | :--- | :--- | :--- |
-| Mekanisme RPC | *eth_call* lokal pada node | Transaksi bertanda tangan (*eth_sendTransaction*) |
-| Dampak *state* | *Read-only* (tidak mengubah *storage*) | Mengubah *storage* kontrak di blok |
-| Biaya gas & dompet | Gratis; tanpa dompet lewat RPC publik | Butuh gas SepoliaETH dan konfirmasi MetaMask |
-| Objek *ethers.js* | *Provider* (*JsonRpcProvider* / *BrowserProvider*) | *Signer* (tanda tangan digital ECDSA) |
-| Waktu respons | Cepat (mengikuti latensi RPC) | Menunggu *tx.wait()* (~12 detik per blok Sepolia) |
+| RPC | *eth_call* lokal di node | *eth_sendTransaction* bertanda tangan |
+| *State* | *Read-only* (tanpa ubah *storage*) | Mengubah *storage* di blok |
+| Gas & dompet | Gratis; tanpa dompet (RPC publik) | Gas SepoliaETH + konfirmasi MetaMask |
+| *ethers.js* | *Provider* (*JsonRpc*/*Browser*) | *Signer* (tanda tangan ECDSA) |
+| Respons | Cepat (latensi RPC) | Menunggu *tx.wait()* (~12 dtk/blok) |
 
 ### 2) Validasi Dua Lapis
 

@@ -22,9 +22,9 @@ Sejumlah penelitian telah menerapkan *blockchain* untuk meningkatkan integritas 
 
 **Table I.** Perbandingan Sistem Konvensional, Penelitian Terkait, dan VoxCampus
 
-| Kriteria | Sistem Konvensional | Penelitian Terkait [8][9][10] | VoxCampus |
+| Kriteria | Konvensional | Penelitian Terkait [8][9][10] | VoxCampus |
 | :--- | :--- | :--- | :--- |
-| **Pengendali data** | Admin tunggal pada basis data pusat [2][9] | [8] Node terdistribusi; [9] Konsorsium Hyperledger Fabric & petugas; [10] Jaringan lokal Ganache, operator prodi & dosen | Ethereum Sepolia (penyimpanan); admin tunggal (*admin*) untuk tindak lanjut |
-| **Kemampuan hapus/ubah laporan** | Admin dapat mengubah atau menghapus catatan [2][8] | [8] Suara di blok tidak dapat diubah; [9] Isi tetap, petugas ubah status; [10] Nilai di blok tidak bisa diubah/dihapus | Isi laporan tidak bisa diubah atau dihapus melalui fungsi kontrak; status hanya bisa maju |
-| **Transparansi status** | Tertutup; bergantung kebijakan pengelola [8][9] | [8] Verifikasi publik (*end-to-end*); [9] Nomor kasus & sandi acak (daftar penuh khusus petugas); [10] Audit *real-time* via alamat Ethereum | Papan transparansi publik tanpa dompet beserta *event* audit *on-chain* |
-| **Identitas pelapor** | Terikat akun atau login internal sistem | [8] Alamat pseudonim (+ kriptografi privasi); [9] Tanpa login, nama opsional, nomor kasus & sandi acak; [10] Alamat Ethereum + nama & jurusan di kontrak | Pseudonim: tanpa nama/NIM; pelapor tercatat sebagai alamat *wallet* |
+| **Pengendali data** | Admin pusat pada basis data [2][9] | [8] Node terdistribusi; [9] Konsorsium Fabric & petugas; [10] Ganache lokal, prodi & dosen | Sepolia (simpan); admin tunggal tindak lanjut |
+| **Hapus/ubah laporan** | Admin bebas ubah atau hapus [2][8] | [8] Suara di blok tetap; [9] Isi tetap, petugas ubah status; [10] Nilai di blok tidak bisa diubah/dihapus | Isi tidak bisa diubah/dihapus fungsi kontrak; status maju saja |
+| **Transparansi status** | Tertutup; ikut kebijakan admin [8][9] | [8] Verifikasi publik (*end-to-end*); [9] Nomor kasus & sandi (daftar penuh petugas); [10] Audit *real-time* | Papan publik tanpa dompet & *event* audit *on-chain* |
+| **Identitas pelapor** | Akun atau login internal | [8] Pseudonim (+ kriptografi); [9] Tanpa login, nama opsional, nomor & sandi; [10] Alamat + nama & jurusan | Pseudonim: tanpa nama/NIM; tercatat alamat *wallet* |

@@ -22,14 +22,14 @@ Sesuai prinsip eksekusi aturan otomatis pada *smart contract* [3], kontrak mener
 
 **Table II.** Ringkasan Fungsi ABI dan Validasi pada VoxCampus.sol
 
-| Fungsi ABI | Jenis | Pemanggil | Validasi, Pesan *Revert*, dan Efek |
-| :--- | :--- | :--- | :--- |
-| *admin()* | *view* | Publik | Mengembalikan alamat dompet admin dari *constructor* |
-| *jumlahLaporan()* | *view* | Publik | Mengembalikan panjang larik *laporan* (*laporan.length*) |
-| *laporan(uint256)* | *view* | Publik | Mengembalikan enam bidang *struct Laporan* pada indeks *id* |
-| *laporanSaya()* | *view* | Pelapor | Mengembalikan larik ID laporan milik *msg.sender* |
-| *kirimLaporan(Kategori, string)* | Tulis | Pengguna | *Revert* *"Isi laporan kosong"* (0 byte) atau *"Isi laporan terlalu panjang"* (>280 byte); simpan *Pending*; *emit LaporanMasuk* |
-| *ubahStatus(uint256, Status, string)* | Tulis | Admin | *Revert* *"Bukan admin"* (*hanyaAdmin*), *"Laporan tidak ada"*, *"Status hanya boleh maju"*, atau *"Catatan terlalu panjang"* (>200 byte); *emit StatusDiubah* |
+| Fungsi ABI | Jenis / Akses | Validasi, Pesan *Revert*, dan Efek |
+| :--- | :--- | :--- |
+| *admin()* | *view* / Publik | Mengembalikan alamat *admin* dari *constructor* |
+| *jumlahLaporan()* | *view* / Publik | Mengembalikan panjang larik *laporan* |
+| *laporan(uint256)* | *view* / Publik | Mengembalikan 6 bidang *struct Laporan* indeks *id* |
+| *laporanSaya()* | *view* / Pelapor | Mengembalikan larik ID milik *msg.sender* |
+| *kirimLaporan(Kategori, string)* | Tulis / Pengguna | *Revert* *"Isi laporan kosong"* (0 byte) / *"Isi laporan terlalu panjang"* (>280 byte); simpan *Pending*; *emit LaporanMasuk* |
+| *ubahStatus(uint256, Status, string)* | Tulis / Admin | *Revert* *"Bukan admin"* (*hanyaAdmin*), *"Laporan tidak ada"*, *"Status hanya boleh maju"*, *"Catatan terlalu panjang"* (>200 byte); *emit StatusDiubah* |
 
 ## C. Implementasi Frontend DApp
 

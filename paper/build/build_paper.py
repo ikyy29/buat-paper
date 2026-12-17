@@ -32,8 +32,20 @@ DEFAULT_BLIND_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine_BLIND.docx"
 GITHUB_URL_RE = re.compile(r"https?://github\.com/ikyy29/ProjekBC_FrontEnd", re.I)
 BLIND_LINK_TEXT = "[link dihapus untuk review buta]"
 
-# Tabel mana saja yang dilebarkan dua kolom (section break kontinu)
-WIDE_TABLES = {1, 2, 3, 5}
+# Semua tabel memakai 1 kolom (82 mm), tanpa section break kontinu
+WIDE_TABLES = set()
+# Tabel pendek yang dijaga utuh (keepNext pada tiap baris kecuali baris terakhir)
+KEEP_TOGETHER_TABLES = {1, 2, 4, 5}
+# Lebar kolom eksplisit per tabel (satuan mm, total tepat 82.0 mm)
+TABLE_COL_WIDTHS_MM = {
+    1: [16.5, 16.5, 27.5, 21.5],   # Table I: Kriteria | Konvensional | Penelitian Terkait | VoxCampus
+    2: [25.5, 14.0, 42.5],         # Table II: Fungsi ABI | Jenis / Akses | Validasi, Revert, Efek
+    3: [7.0, 27.0, 35.0, 13.0],    # Table III: No | Skenario | Hasil Diharapkan | Status
+    4: [34.0, 25.0, 23.0],         # Table IV: Jenis Transaksi | Akun Pengirim | Hash
+    5: [18.0, 31.0, 33.0],         # Table V: Aspek | Jalur Baca | Jalur Tulis
+}
+# Ukuran font tabel (half-pt: 15 = 7.5 pt, 16 = 8.0 pt)
+TABLE_FONT_HALF_PT = {1: 15, 2: 15, 3: 15, 4: 16, 5: 15}
 
 # Dimensi halaman template J-Cosine (A4, twips; 1 mm = 56.6929 twips)
 PAGE_W = 11906
@@ -149,12 +161,16 @@ def insert_zwsp(text):
     zw = "\u200b"
     def break_url(m):
         u = m.group(0)
-        return re.sub(r"([/\.\-_])", r"\1" + zw, u)
+        # Jangan sisipkan ZWSP di akhir string agar tanda titik penutup kalimat tidak jatuh sendiri
+        core, tail = (u[:-1], u[-1]) if u.endswith((".", ",", ";")) else (u, "")
+        broken = re.sub(r"([/\.\-_])(?=\S)", r"\1" + zw, core)
+        return broken + tail
     def break_hex(m):
         h = m.group(0)
         return zw.join(h[i:i + 8] for i in range(0, len(h), 8))
     text = re.sub(r"https?://[^\s,);]+", break_url, text)
     text = re.sub(r"0x[0-9a-fA-F]{20,}", break_hex, text)
+    text = re.sub(r"(kirimLaporan|ubahStatus)\(", r"\1(" + zw, text)
     return text
 
 
@@ -336,39 +352,29 @@ def make_placeholder_box(text, width_twips=COL_W_TWIPS - 100):
     return tbl
 
 
-def compute_col_widths(rows, total_w):
-    """Hitung lebar kolom proporsional berdasarkan panjang teks (dengan batas min/max masuk akal)."""
+def compute_col_widths(rows, total_w, table_idx=None):
+    """Hitung lebar kolom eksplisit (jumlah tepat = total_w, yaitu 82 mm untuk 1 kolom)."""
     ncols = len(rows[0])
-    # Kasus khusus untuk proporsi optimal tabel paper ini
-    if ncols == 4 and rows[0][0].strip().lower() == "no":
-        # Table III: No | Skenario | Hasil | Status
-        ratios = [0.055, 0.345, 0.49, 0.11]
-    elif ncols == 4 and "kriteria" in rows[0][0].lower():
-        # Table I: Kriteria | Konvensional | Penelitian Terkait | VoxCampus
-        ratios = [0.15, 0.19, 0.42, 0.24]
-    elif ncols == 4 and "fungsi" in rows[0][0].lower():
-        # Table II: Fungsi ABI | Jenis | Pemanggil | Validasi...
-        ratios = [0.23, 0.08, 0.11, 0.58]
-    elif ncols == 3 and "hash" in rows[0][2].lower():
-        # Table IV (1 kolom): Jenis Transaksi | Akun Pengirim | Hash
-        ratios = [0.43, 0.31, 0.26]
-    elif ncols == 3 and "aspek" in rows[0][0].lower():
-        # Table V (2 kolom): Aspek | Jalur Baca | Jalur Tulis
-        ratios = [0.20, 0.38, 0.42]
-    else:
-        max_lens = [max(len(r[c]) for r in rows) for c in range(ncols)]
-        s = sum(max_lens) or 1
-        ratios = [max(0.10, m / s) for m in max_lens]
-        rs = sum(ratios)
-        ratios = [x / rs for x in ratios]
-    widths = [int(round(total_w * r)) for r in ratios]
+    if table_idx in TABLE_COL_WIDTHS_MM and len(TABLE_COL_WIDTHS_MM[table_idx]) == ncols:
+        mm_list = TABLE_COL_WIDTHS_MM[table_idx]
+        mm_sum = sum(mm_list)
+        widths = [int(round(total_w * (m / mm_sum))) for m in mm_list]
+        widths[-1] = total_w - sum(widths[:-1])
+        return widths
+    max_lens = [max(len(r[c]) for r in rows) for c in range(ncols)]
+    s = sum(max_lens) or 1
+    ratios = [max(0.10, m / s) for m in max_lens]
+    rs = sum(ratios)
+    widths = [int(round(total_w * (x / rs))) for x in ratios]
     widths[-1] = total_w - sum(widths[:-1])
     return widths
 
 
-def make_table(rows, wide=False):
+def make_table(rows, table_idx=None, wide=False):
     total_w = FULL_W_TWIPS if wide else COL_W_TWIPS
-    col_widths = compute_col_widths(rows, total_w)
+    col_widths = compute_col_widths(rows, total_w, table_idx=table_idx)
+    font_hp = TABLE_FONT_HALF_PT.get(table_idx, 15)
+    keep_whole = (table_idx in KEEP_TOGETHER_TABLES)
 
     tbl = w_el("tbl")
     tblPr = w_el("tblPr")
@@ -380,7 +386,7 @@ def make_table(rows, wide=False):
     tblPr.append(tblBorders)
     tblPr.append(w_el("tblLayout", {"type": "fixed"}))
     cellMar = w_el("tblCellMar")
-    for side, val in (("top", 45), ("bottom", 45), ("left", 75), ("right", 75)):
+    for side, val in (("top", 35), ("bottom", 35), ("left", 42), ("right", 42)):
         cellMar.append(w_el(side, {"w": val, "type": "dxa"}))
     tblPr.append(cellMar)
     tbl.append(tblPr)
@@ -407,14 +413,14 @@ def make_table(rows, wide=False):
             tcPr.append(w_el("vAlign", {"val": "center"}))
             tc.append(tcPr)
 
-            keep_row = (not wide and len(rows) <= 6 and r_idx < len(rows) - 1)
+            keep_row = (keep_whole and r_idx < len(rows) - 1)
             if r_idx == 0:
                 p = make_p(style="tablecolhead", jc="center", space_before=0, space_after=0, keep_next=keep_row)
-                add_md_runs(p, cell_text, base_bold=True, size_half_pt=16)
+                add_md_runs(p, cell_text, base_bold=True, size_half_pt=font_hp)
             else:
                 align = "center" if (len(row) == 4 and rows[0][0].strip().lower() == "no" and c_idx in (0, 3)) else "left"
                 p = make_p(style="tablecopy", jc=align, space_before=0, space_after=0, keep_next=keep_row)
-                add_md_runs(p, cell_text, size_half_pt=16)
+                add_md_runs(p, cell_text, size_half_pt=font_hp)
             tc.append(p)
             tr.append(tc)
         tbl.append(tr)
@@ -679,7 +685,7 @@ def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
                 if pending_tblcap is not None:
                     body.append(make_p(style="tablehead", text=pending_tblcap, md=True, keep_next=True, space_before=100, space_after=40))
                     pending_tblcap = None
-                body.append(make_table(bval, wide=is_wide))
+                body.append(make_table(bval, table_idx=table_counter, wide=is_wide))
                 if is_wide:
                     # Tutup blok 1-kolom kontinu, kembali ke 2-kolom
                     body.append(make_section_break_p(cols=1))
