@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxCampus - Papan Aspirasi dan Pengaduan</title>
+  <meta name="description" content="Papan aspirasi dan pengaduan kampus pseudonim berbasis blockchain (Sepolia)." />
+  <script>
+    // Terapkan tema sebelum halaman digambar agar tidak berkedip.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("voxcampus-tema"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="#beranda" aria-label="VoxCampus beranda">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--primary)"/><path d="M8 12.5a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 24 12.5v6a2.5 2.5 0 0 1-2.5 2.5H15l-4.2 3.2c-.5.4-1.3 0-1.3-.7V21h-1A1.5 1.5 0 0 1 8 19.5z" fill="#fff"/><circle cx="13" cy="15.5" r="1.2" fill="var(--primary)"/><circle cx="16" cy="15.5" r="1.2" fill="var(--primary)"/><circle cx="19" cy="15.5" r="1.2" fill="var(--primary)"/></svg>
+        <span>Vox<b>Campus</b></span>
+      </a>
+      <nav class="links" aria-label="Navigasi utama">
+        <a href="#beranda">Beranda</a>
+        <a href="#kirim">Kirim laporan</a>
+        <a href="#papan">Papan</a>
+      </nav>
+      <div class="nav-aksi">
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Ganti mode tema" aria-pressed="false" title="Mode terang / gelap">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+        </button>
+        <button id="connectBtn" type="button">Hubungkan MetaMask</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="beranda">
+      <div class="wrap hero-grid">
+        <div class="hero-teks">
+          <p class="chip"><span class="dot"></span> Jaringan uji Sepolia • Solidity + ethers.js</p>
+          <h1>Suarakan aspirasi kampus,<br /><span class="grad">tercatat permanen.</span></h1>
+          <p class="lead">Papan aspirasi dan pengaduan pseudonim di blockchain. Laporan tidak dapat dihapus atau diubah isinya oleh siapa pun, termasuk admin.</p>
+          <div class="cta">
+            <a class="btn" href="#kirim">Kirim laporan</a>
+            <a class="btn ghost" href="#papan">Lihat papan transparansi</a>
+          </div>
+          <ul class="poin">
+            <li>Tanpa nama dan NIM</li>
+            <li>Isi tidak bisa dihapus</li>
+            <li>Tindak lanjut terlihat publik</li>
+          </ul>
+        </div>
+
+        <aside class="panel wallet" id="panelKoneksi" aria-label="Status dompet">
+          <div class="panel-kepala">
+            <h2>Status dompet</h2>
+            <span class="tag">Koneksi</span>
+          </div>
+          <dl>
+            <div><dt>Akun</dt><dd id="account">Belum terhubung</dd></div>
+            <div><dt>Jaringan</dt><dd id="network">-</dd></div>
+            <div><dt>Peran</dt><dd id="peran">-</dd></div>
+          </dl>
+          <p class="note">Membaca papan tidak butuh dompet. Dompet hanya diperlukan untuk mengirim laporan.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="wrap bagian" id="panelRingkasan">
+      <div class="kepala-bagian">
+        <div>
+          <p class="eyebrow">Ringkasan</p>
+          <h2>Papan dalam angka</h2>
+        </div>
+        <button id="refreshBtn" class="secondary" type="button">Muat ulang data</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><i class="ikon i-total"></i><span id="totalLaporan">-</span><label>Total laporan</label></div>
+        <div class="stat s-pending"><i class="ikon"></i><span id="totalPending">-</span><label>Pending</label></div>
+        <div class="stat s-proses"><i class="ikon"></i><span id="totalProses">-</span><label>Diproses</label></div>
+        <div class="stat s-selesai"><i class="ikon"></i><span id="totalSelesai">-</span><label>Selesai</label></div>
+      </div>
+      <p class="note admin-info"><strong>Admin kontrak:</strong> <span id="adminAddr" class="mono">-</span></p>
+    </section>
+
+    <section class="wrap bagian" id="kirim">
+      <div class="kirim-grid">
+        <div class="kirim-info">
+          <p class="eyebrow">Kirim laporan</p>
+          <h2>Sampaikan dengan aman</h2>
+          <p class="lead kecil">Laporan dikirim sebagai transaksi dan tercatat di blockchain. Begini alurnya:</p>
+          <ol class="langkah">
+            <li><b>Hubungkan</b> dompet MetaMask pada jaringan Sepolia.</li>
+            <li><b>Tulis</b> laporan singkat dan faktual (maksimal 280 byte).</li>
+            <li><b>Konfirmasi</b> transaksi di MetaMask, lalu tunggu masuk blok.</li>
+          </ol>
+        </div>
+
+        <div class="panel" id="panelKirim">
+          <form id="formLaporan">
+            <label for="kategori">Kategori</label>
+            <select id="kategori">
+              <option value="0">Fasilitas</option>
+              <option value="1">Pungli</option>
+              <option value="2">Akademik</option>
+              <option value="3">Lainnya</option>
+            </select>
+            <label for="isi">Isi laporan <span class="counter" id="counter">0 / 280 byte</span></label>
+            <textarea id="isi" rows="4" placeholder="Tulis laporan secara singkat dan faktual..." required></textarea>
+            <p class="warn">Peringatan: laporan bersifat permanen dan publik. Jangan menulis nama, NIM, nomor telepon, atau data pribadi. Disarankan memakai wallet khusus (bukan wallet utama).</p>
+            <button id="sendBtn" type="submit">Kirim Laporan</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap bagian" id="panelPapan">
+      <div class="kepala-bagian">
+        <div>
+          <p class="eyebrow">Transparansi</p>
+          <h2 id="papan-judul">Papan transparansi publik</h2>
+        </div>
+      </div>
+      <div class="filters panel">
+        <select id="filterKategori" aria-label="Filter kategori">
+          <option value="">Semua kategori</option>
+          <option value="0">Fasilitas</option>
+          <option value="1">Pungli</option>
+          <option value="2">Akademik</option>
+          <option value="3">Lainnya</option>
+        </select>
+        <select id="filterStatus" aria-label="Filter status">
+          <option value="">Semua status</option>
+          <option value="0">Pending</option>
+          <option value="1">Diproses</option>
+          <option value="2">Selesai</option>
+        </select>
+        <label class="check"><input type="checkbox" id="filterSaya" /> Laporan saya saja</label>
+      </div>
+      <div id="papan" class="papan"><p class="note">Belum ada data.</p></div>
+    </section>
+
+    <section class="wrap bagian" id="panelAdminWrap">
+      <div class="panel admin" id="panelAdmin" hidden>
+        <p class="eyebrow">Khusus admin</p>
+        <h2>Panel admin (tindak lanjut)</h2>
+        <p class="note">Hanya wallet admin yang melihat panel ini. Kontrak tetap menolak pemanggil lain meskipun panel ini dibuka lewat cara apa pun.</p>
+        <form id="formAdmin">
+          <div class="baris">
+            <div>
+              <label for="adminId">ID laporan</label>
+              <input id="adminId" type="number" min="0" step="1" required />
+            </div>
+            <div>
+              <label for="adminStatus">Status baru</label>
+              <select id="adminStatus">
+                <option value="1">Diproses</option>
+                <option value="2">Selesai</option>
+                <option value="0">Pending (uji penolakan mundur)</option>
+              </select>
+            </div>
+          </div>
+          <label for="adminCatatan">Catatan tindak lanjut (maks 200 byte)</label>
+          <input id="adminCatatan" type="text" />
+          <button id="adminBtn" type="submit">Ubah Status</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><b>VoxCampus</b> • Praktikum Blockchain • Frontend DApp (HTML, CSS, JavaScript, ethers.js v6)</p>
+      <p class="note">Aplikasi ini pseudonim, bukan anonim: alamat wallet pelapor tercatat publik dan permanen. Jangan pernah membagikan private key atau seed phrase.</p>
+    </div>
+  </footer>
+
+  <p id="status" class="status" role="status" aria-live="polite">Isi alamat kontrak pada src/config.js sebelum mencoba.</p>
+
+  <script type="module" src="/src/theme.js"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
