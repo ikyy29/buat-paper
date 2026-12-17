@@ -16,6 +16,6 @@
 
 [8] U. Jafar, M. J. Ab Aziz, Z. Shukur, “Blockchain for Electronic Voting System—Review and Open Research Challenges,” *Sensors*, vol. 21, no. 17, 5874, 2021, DOI 10.3390/s21175874
 
-[9] P. Asprion, H. Grieder, F. Grimmberg, P. Moriggl, “Building Digital Trust to Protect Whistleblowers – A blockchain-based Reporting Channel,” *Proc. 56th HICSS*, 2023, pp. 4328–4337, DOI 10.24251/HICSS.2023.528
+[9] P. Asprion, H. Grieder, F. Grimmberg, P. Moriggl, “Building Digital Trust to Protect Whistleblowers – A blockchain-based Reporting Channel,” *Proc. 56th HICSS*, 2023, pp. 4328–4337, DOI 10.24251/HICSS.2023.528, https://hdl.handle.net/10125/103160
 
-[10] Hariani, A. M. Ibrahim, Z. F. Ahmad, “Implementasi Teknologi Blockchain pada Pengelolaan Data Akademik,” *INSTEK*, vol. 10, no. 1, pp. 211–222, 2025
+[10] Hariani, A. M. Ibrahim, Z. F. Ahmad, “Implementasi Teknologi Blockchain pada Pengelolaan Data Akademik,” *INSTEK*, vol. 10, no. 1, pp. 211–222, 2025, https://journal.uin-alauddin.ac.id/index.php/instek/article/download/56535/22535/180595

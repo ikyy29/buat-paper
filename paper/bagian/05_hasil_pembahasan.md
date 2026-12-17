@@ -6,7 +6,7 @@ Pengujian fungsional dan negatif dilakukan menggunakan peramban Google Chrome de
 
 ## B. Hasil Pengujian Fungsional dan Negatif
 
-Pengujian mencakup 12 skenario yang menggabungkan alur normal (pembacaan tanpa dompet, koneksi MetaMask, pengiriman dua laporan, peralihan akun, pembaruan status, serta verifikasi riwayat) dan alur negatif (pembatalan transaksi, masukan kosong dan melebihi 280 byte, peralihan ke Ethereum Mainnet, upaya memundurkan status, serta pemanggilan langsung fungsi admin oleh akun non-admin di Remix). Seluruh hasil eksekusi dari 12 skenario tersebut dirangkum pada **Table III** (dapat disusun melebar dua kolom saat tata letak dokumen akhir bila diperlukan).
+Pengujian mencakup 12 skenario yang menggabungkan alur normal (pembacaan tanpa dompet, koneksi MetaMask, pengiriman dua laporan, peralihan akun, pembaruan status, serta verifikasi riwayat) dan alur negatif (pembatalan transaksi, masukan kosong dan melebihi 280 byte, peralihan ke Ethereum Mainnet, upaya memundurkan status, serta pemanggilan langsung fungsi admin oleh akun non-admin di Remix). Seluruh hasil eksekusi dari 12 skenario tersebut dirangkum pada **Table III**.
 
 **Table III.** Ringkasan Hasil Pengujian 12 Skenario Fungsional dan Negatif
 
