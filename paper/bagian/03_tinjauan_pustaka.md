@@ -8,13 +8,13 @@ Platform seperti Ethereum memperluas kemampuan buku besar tersebut melalui *smar
 
 ## B. Pseudonim vs Anonim pada Blockchain
 
-Keterbukaan buku besar publik sering disalahpahami sebagai anonimitas mutlak. Dalam kajian privasi *blockchain*, de Haro-Olmo dkk. membedakan secara tegas antara anonimisasi—penghapusan keterkaitan identitas secara ireversibel—dan pseudonimisasi, yakni penggunaan pengenal pengganti seperti kunci publik sementara atribut transaksi tetap terbuka [6]. Pada jaringan publik, pseudonimisasi tidak sepenuhnya mencegah pelacakan karena pola transaksi masuk dan keluar tetap dapat dianalisis [6].
+Keterbukaan buku besar publik sering disalahpahami sebagai anonimitas mutlak. Dalam kajian privasi *blockchain*, de Haro-Olmo dkk. membedakan secara tegas antara anonimisasi (penghapusan keterkaitan identitas secara ireversibel) dan pseudonimisasi, yakni penggunaan pengenal pengganti seperti kunci publik sementara atribut transaksi tetap terbuka [6]. Pada jaringan publik, pseudonimisasi tidak sepenuhnya mencegah pelacakan karena pola transaksi masuk dan keluar tetap dapat dianalisis [6].
 
 Pada Ethereum yang menerapkan model berbasis akun (*account-based*), Jamwal dkk. menjelaskan bahwa alamat heksadesimal 42 karakter berfungsi sebagai pseudonim pengguna [7]. Karena pengguna lazim memakai ulang alamat akun yang sama, riwayat aktivitas tetap berpotensi ditautkan ke pemiliknya melalui *address clustering*, analisis graf transaksi, analisis waktu (*timing analysis*), analisis lalu lintas jaringan, serta pencocokan silang dengan data *off-chain* seperti KYC atau identitas yang dipublikasikan secara daring [7]. Selain itu, sifat permanen data *blockchain* berbenturan dengan hak penghapusan data pribadi pada regulasi seperti GDPR, sehingga data identitas pribadi tidak sepatutnya disimpan langsung di *on-chain* [6][7].
 
 ## C. Keamanan Smart Contract
 
-Jaminan bahwa mesin virtual mengeksekusi instruksi sesuai kode tidak otomatis menjadikan *smart contract* bebas celah keamanan [4]. Atzei dkk. memetakan kerentanan *smart contract* Ethereum ke dalam tiga lapisan: lapisan Solidity (*reentrancy*, *exception disorders*, *gasless send*, dan *keeping secrets*), lapisan EVM *bytecode* (termasuk *immutable bugs* dan batas *call stack*), serta lapisan *blockchain* (*unpredictable state* dan manipulasi *timestamp* blok) [4]. Dua aspek krusial bagi sistem pengaduan publik adalah *immutable bugs*—di mana kode kontrak yang telah diterbitkan tidak dapat diperbaiki langsung bila terjadi kekeliruan hak akses [3][4]—serta *keeping secrets*, karena variabel berpenanda *private* di Solidity tetap terbaca publik melalui muatan transaksi masukan di jaringan [4].
+Jaminan bahwa mesin virtual mengeksekusi instruksi sesuai kode tidak otomatis menjadikan *smart contract* bebas celah keamanan [4]. Atzei dkk. memetakan kerentanan *smart contract* Ethereum ke dalam tiga lapisan: lapisan Solidity (*reentrancy*, *exception disorders*, *gasless send*, dan *keeping secrets*), lapisan EVM *bytecode* (termasuk *immutable bugs* dan batas *call stack*), serta lapisan *blockchain* (*unpredictable state* dan manipulasi *timestamp* blok) [4]. Dua aspek krusial bagi sistem pengaduan publik adalah *immutable bugs*, yaitu kode kontrak yang telah diterbitkan tidak dapat diperbaiki langsung bila terjadi kekeliruan hak akses [3][4], serta *keeping secrets*, karena variabel berpenanda *private* di Solidity tetap terbaca publik melalui muatan transaksi masukan di jaringan [4].
 
 ## D. Penelitian Terkait
 
@@ -22,9 +22,9 @@ Sejumlah penelitian telah menerapkan *blockchain* untuk meningkatkan integritas 
 
 **Table I.** Perbandingan Sistem Konvensional, Penelitian Terkait, dan VoxCampus
 
-| Kriteria | Konvensional | Penelitian Terkait [8][9][10] | VoxCampus |
+| Kriteria | Terpusat | Penelitian Terkait [8][9][10] | VoxCampus |
 | :--- | :--- | :--- | :--- |
 | **Pengendali data** | Admin pusat pada basis data [2][9] | [8] Node terdistribusi; [9] Konsorsium Fabric & petugas; [10] Ganache lokal, prodi & dosen | Sepolia (simpan); admin tunggal tindak lanjut |
 | **Hapus/ubah laporan** | Admin bebas ubah atau hapus [2][8] | [8] Suara di blok tetap; [9] Isi tetap, petugas ubah status; [10] Nilai di blok tidak bisa diubah/dihapus | Isi tidak bisa diubah/dihapus fungsi kontrak; status maju saja |
-| **Transparansi status** | Tertutup; ikut kebijakan admin [8][9] | [8] Verifikasi publik (*end-to-end*); [9] Nomor kasus & sandi (daftar penuh petugas); [10] Audit *real-time* | Papan publik tanpa dompet & *event* audit *on-chain* |
+| **Status** | Tertutup; ikut kebijakan admin [8][9] | [8] Verifikasi publik (*end-to-end*); [9] Nomor kasus & sandi (daftar penuh petugas); [10] Audit *real-time* | Papan publik tanpa dompet & *event* audit *on-chain* |
 | **Identitas pelapor** | Akun atau login internal | [8] Pseudonim (+ kriptografi); [9] Tanpa login, nama opsional, nomor & sandi; [10] Alamat + nama & jurusan | Pseudonim: tanpa nama/NIM; tercatat alamat *wallet* |

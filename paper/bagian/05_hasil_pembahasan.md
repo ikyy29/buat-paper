@@ -25,7 +25,7 @@ Pengujian mencakup 12 skenario yang menggabungkan alur normal (pembacaan tanpa d
 | 11 | Non-admin panggil *ubahStatus* (Remix) | *Revert* *"Bukan admin"* meski UI dilewati | Berhasil |
 | 12 | Cek riwayat MetaMask & Etherscan | *Deploy* & semua transaksi sukses tercatat + *hash* | Berhasil |
 
-Dari keseluruhan 12 kasus uji, setiap skenario berjalan sesuai rancangan. Empat operasi pengubah *state* yang berhasil masuk blok Sepolia tercatat secara permanen beserta *hash* transaksinya pada **Table IV** (penulisan *hash* disingkat empat karakter awal dan empat karakter akhir; *hash* lengkap diverifikasi di Sepolia Etherscan). Sebaliknya, seluruh skenario negatif—yakni skenario 5, 6, 7, 10, dan 11—berhasil ditolak di lapisan antarmuka, dompet, ataupun estimasi eksekusi kontrak sehingga tidak membentuk transaksi sukses dan tidak memiliki *hash* perubahan *state* *on-chain*.
+Dari keseluruhan 12 kasus uji, setiap skenario berjalan sesuai rancangan. Empat operasi pengubah *state* yang berhasil masuk blok Sepolia tercatat secara permanen beserta *hash* transaksinya pada **Table IV** (penulisan *hash* disingkat empat karakter awal dan empat karakter akhir; *hash* lengkap diverifikasi di Sepolia Etherscan). Sebaliknya, seluruh skenario negatif, yakni skenario 5, 6, 7, 10, dan 11, berhasil ditolak di lapisan antarmuka, dompet, ataupun estimasi eksekusi kontrak sehingga tidak membentuk transaksi sukses dan tidak memiliki *hash* perubahan *state* *on-chain*.
 
 **Table IV.** Daftar Hash Transaksi Berhasil pada Jaringan Uji Sepolia
 

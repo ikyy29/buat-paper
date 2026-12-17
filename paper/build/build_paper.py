@@ -38,7 +38,7 @@ WIDE_TABLES = set()
 KEEP_TOGETHER_TABLES = {1, 2, 4, 5}
 # Lebar kolom eksplisit per tabel (satuan mm, total tepat 82.0 mm)
 TABLE_COL_WIDTHS_MM = {
-    1: [16.5, 16.5, 27.5, 21.5],   # Table I: Kriteria | Konvensional | Penelitian Terkait | VoxCampus
+    1: [16.5, 16.0, 28.0, 21.5],   # Table I: Kriteria | Terpusat | Penelitian Terkait | VoxCampus
     2: [25.5, 14.0, 42.5],         # Table II: Fungsi ABI | Jenis / Akses | Validasi, Revert, Efek
     3: [7.0, 27.0, 35.0, 13.0],    # Table III: No | Skenario | Hasil Diharapkan | Status
     4: [34.0, 25.0, 23.0],         # Table IV: Jenis Transaksi | Akun Pengirim | Hash
@@ -157,11 +157,12 @@ def parse_inline_md(text):
 
 
 def insert_zwsp(text):
-    """Sisipkan zero-width space pada URL panjang dan alamat hex 0x agar dapat terpecah rapi di kolom 82 mm."""
+    """Sisipkan zero-width space pada URL panjang (kecuali localhost) dan alamat hex 0x agar terpecah rapi di kolom 82 mm."""
     zw = "\u200b"
     def break_url(m):
         u = m.group(0)
-        # Jangan sisipkan ZWSP di akhir string agar tanda titik penutup kalimat tidak jatuh sendiri
+        if "localhost:5173" in u:
+            return u
         core, tail = (u[:-1], u[-1]) if u.endswith((".", ",", ";")) else (u, "")
         broken = re.sub(r"([/\.\-_])(?=\S)", r"\1" + zw, core)
         return broken + tail
