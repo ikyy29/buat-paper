@@ -38,7 +38,7 @@ Dari keseluruhan 12 kasus uji, setiap skenario berjalan sesuai rancangan. Empat 
 
 ## C. Bukti Visual
 
-Verifikasi terbuka atas transaksi tulis yang berhasil ditunjukkan pada **Fig. 2** melalui halaman detail transaksi Sepolia Etherscan untuk *hash* 0xe7bd...27bc (skenario 9 dan 12). Tangkapan layar memperlihatkan status *Success* pada blok 12158183, alamat pengirim *Account 1* (admin), alamat kontrak tujuan 0x1d305eFc3791cFe5BCd4fD2A222bC63bB67e3fDb, serta rincian biaya gas yang dibayarkan dalam SepoliaETH.
+Verifikasi terbuka atas transaksi tulis yang berhasil ditunjukkan pada **Fig. 2** melalui halaman detail transaksi Sepolia Etherscan untuk *hash* 0xe7bd...27bc (skenario 9 dan 12). Tangkapan layar memperlihatkan status *Success* pada blok 12158183, alamat pengirim *Account 1* (admin), alamat kontrak tujuan 0x1d30...3fDb, serta rincian biaya gas yang dibayarkan dalam SepoliaETH.
 
 ![Bukti transaksi berhasil di Sepolia Etherscan](../gambar/fig2_etherscan.png)
 
@@ -46,7 +46,7 @@ Verifikasi terbuka atas transaksi tulis yang berhasil ditunjukkan pada **Fig. 2*
 
 Selanjutnya, tampilan antarmuka web VoxCampus setelah pembaruan tata letak (penambahan bilah navigasi, bagian *hero*, kartu ringkasan, dan mode terang/gelap tanpa mengubah logika *main.js*) ditunjukkan pada **Fig. 3**.
 
-[PERLU DIISI: simpan tangkapan layar tampilan antarmuka terbaru ke berkas paper/gambar/fig3_antarmuka.png]
+![Tampilan antarmuka setelah pembaruan](../gambar/fig3_antarmuka.png)
 
 **Fig. 3.** Tampilan antarmuka setelah pembaruan (data uji di jaringan Sepolia).
 

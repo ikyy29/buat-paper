@@ -9,7 +9,7 @@
 **Afiliasi:**
 - [1] Dept. Informatics Engineering, Mataram University, Jl. Majapahit 62, Mataram, Lombok NTB, INDONESIA
 
-**Email:** f1d02410018@student.unram.ac.id, [PERLU DIISI: Email Penulis 2]
+**Email:** f1d02410018@student.unram.ac.id
 
 *(Catatan skrip penyusun dokumen: pengaturan BLIND = false secara default; bila BLIND = true, baris penulis, afiliasi, email, dan metadata penulis dihilangkan secara otomatis.)*
 

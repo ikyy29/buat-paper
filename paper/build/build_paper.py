@@ -28,6 +28,9 @@ BAGIAN_DIR = ROOT / "paper" / "bagian"
 GAMBAR_DIR = ROOT / "paper" / "gambar"
 OUTPUT_DIR = ROOT / "paper" / "output"
 DEFAULT_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine.docx"
+DEFAULT_BLIND_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine_BLIND.docx"
+GITHUB_URL_RE = re.compile(r"https?://github\.com/ikyy29/ProjekBC_FrontEnd", re.I)
+BLIND_LINK_TEXT = "[link dihapus untuk review buta]"
 
 # Tabel mana saja yang dilebarkan dua kolom (section break kontinu)
 WIDE_TABLES = {1, 2, 3, 5}
@@ -141,13 +144,30 @@ def parse_inline_md(text):
     return tokens
 
 
-def add_md_runs(p, text, base_bold=False, base_italic=False, size_half_pt=None):
+def insert_zwsp(text):
+    """Sisipkan zero-width space pada URL panjang dan alamat hex 0x agar dapat terpecah rapi di kolom 82 mm."""
+    zw = "\u200b"
+    def break_url(m):
+        u = m.group(0)
+        return re.sub(r"([/\.\-_])", r"\1" + zw, u)
+    def break_hex(m):
+        h = m.group(0)
+        return zw.join(h[i:i + 8] for i in range(0, len(h), 8))
+    text = re.sub(r"https?://[^\s,);]+", break_url, text)
+    text = re.sub(r"0x[0-9a-fA-F]{20,}", break_hex, text)
+    return text
+
+
+def add_md_runs(p, text, base_bold=False, base_italic=False, size_half_pt=None, blind=False):
+    if blind:
+        text = GITHUB_URL_RE.sub(BLIND_LINK_TEXT, text)
+    text = insert_zwsp(text)
     for chunk, b, i in parse_inline_md(text):
         add_run(p, chunk, bold=(b or base_bold), italic=(i or base_italic), size_half_pt=size_half_pt)
 
 
 def make_p(style=None, text=None, md=True, disable_num=False, jc=None,
-           space_before=None, space_after=None, keep_next=False, indent_left=None, indent_hanging=None):
+           space_before=None, space_after=None, keep_next=False, indent_left=None, indent_hanging=None, blind=False):
     p = w_el("p")
     pPr = w_el("pPr")
     has_ppr = False
@@ -186,9 +206,10 @@ def make_p(style=None, text=None, md=True, disable_num=False, jc=None,
         p.append(pPr)
     if text:
         if md:
-            add_md_runs(p, text)
+            add_md_runs(p, text, blind=blind)
         else:
-            add_run(p, text)
+            t_out = GITHUB_URL_RE.sub(BLIND_LINK_TEXT, text) if blind else text
+            add_run(p, insert_zwsp(t_out))
     return p
 
 
@@ -568,8 +589,7 @@ def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
         body.append(p_email)
         if "[PERLU DIISI" in front["email"]:
             placeholders_found.append("Email Penulis 2 pada bagian depan (01_abstrak.md)")
-    else:
-        body.append(make_p(style="Affiliation", text="[Blinded for Peer Review]", md=False))
+    # Pada mode blind, baris penulis, afiliasi, dan email dihilangkan sepenuhnya (aturan blind manuscript J-Cosine)
 
     # Tutup Section 1 (1 kolom) -> masuk Section 2 (2 kolom)
     body.append(make_section_break_p(cols=1, header_footer_refs=hf_refs))
@@ -613,14 +633,14 @@ def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
                 clean = re.sub(r"^\d+\)\s*", "", bval)
                 body.append(make_p(style="Heading3", text=clean, md=False, keep_next=True))
             elif btype == "p":
-                body.append(make_p(style="BodyText", text=bval, md=True))
+                body.append(make_p(style="BodyText", text=bval, md=True, blind=blind))
             elif btype == "bullet":
-                body.append(make_p(style="bulletlist", text=bval, md=True))
+                body.append(make_p(style="bulletlist", text=bval, md=True, blind=blind))
             elif btype == "ol":
                 num_lbl, rest = bval
                 p = make_p(style="BodyText", indent_left=360, indent_hanging=240)
                 add_run(p, f"{num_lbl} ")
-                add_md_runs(p, rest)
+                add_md_runs(p, rest, blind=blind)
                 body.append(p)
             elif btype == "img":
                 alt, rel_src = bval
@@ -667,7 +687,7 @@ def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
                 else:
                     body.append(make_p(space_before=0, space_after=60))
             elif btype == "ref":
-                body.append(make_p(style="references", text=bval, md=True))
+                body.append(make_p(style="references", text=bval, md=True, blind=blind))
 
     # Tutup body dengan sectPr final 2 kolom (A4, margin template)
     body.append(make_sect_pr(cols=2, continuous=True))
@@ -726,6 +746,8 @@ def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Build Paper VoxCampus J-Cosine DOCX")
     ap.add_argument("--blind", action="store_true", help="Aktifkan mode blind manuscript")
-    ap.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUTPUT, help="Path berkas .docx keluaran")
+    ap.add_argument("--out", type=pathlib.Path, default=None, help="Path berkas .docx keluaran")
     args = ap.parse_args()
-    build_docx(blind=(args.blind or BLIND), out_path=args.out)
+    use_blind = bool(args.blind or BLIND)
+    out_file = args.out if args.out is not None else (DEFAULT_BLIND_OUTPUT if use_blind else DEFAULT_OUTPUT)
+    build_docx(blind=use_blind, out_path=out_file)
