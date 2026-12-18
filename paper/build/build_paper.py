@@ -29,6 +29,7 @@ GAMBAR_DIR = ROOT / "paper" / "gambar"
 OUTPUT_DIR = ROOT / "paper" / "output"
 DEFAULT_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine.docx"
 DEFAULT_BLIND_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine_BLIND.docx"
+DEFAULT_SOLO_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine_Solo.docx"
 GITHUB_URL_RE = re.compile(r"https?://github\.com/ikyy29/ProjekBC_FrontEnd", re.I)
 BLIND_LINK_TEXT = "[link dihapus untuk review buta]"
 
@@ -510,7 +511,7 @@ def parse_md_blocks(path):
     return blocks
 
 
-def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
+def build_docx(blind=BLIND, solo=False, out_path=DEFAULT_OUTPUT):
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     warnings = []
     placeholders_found = []
@@ -579,8 +580,9 @@ def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
         p_auth = make_p(style="Author", space_before=160)
         add_run(p_auth, "Muhammad Rizky Hisyam")
         add_run(p_auth, "[1]", superscript=True)
-        add_run(p_auth, ", Heri Wijayanto")
-        add_run(p_auth, "[1]", superscript=True)
+        if not solo:
+            add_run(p_auth, ", Heri Wijayanto")
+            add_run(p_auth, "[1]", superscript=True)
         body.append(p_auth)
 
         p_aff1 = make_p(style="Affiliation")
@@ -701,7 +703,7 @@ def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
 
     # 5. Sanitasi metadata docProps/core.xml dan docProps/app.xml
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    author_meta = "" if blind else "Muhammad Rizky Hisyam; Heri Wijayanto"
+    author_meta = "" if blind else ("Muhammad Rizky Hisyam" if solo else "Muhammad Rizky Hisyam; Heri Wijayanto")
     core_xml = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <dc:title>{front["title_id"]}</dc:title>
@@ -753,8 +755,17 @@ def build_docx(blind=BLIND, out_path=DEFAULT_OUTPUT):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Build Paper VoxCampus J-Cosine DOCX")
     ap.add_argument("--blind", action="store_true", help="Aktifkan mode blind manuscript")
+    ap.add_argument("--solo", action="store_true", help="Hanya satu penulis (Muhammad Rizky Hisyam)")
     ap.add_argument("--out", type=pathlib.Path, default=None, help="Path berkas .docx keluaran")
     args = ap.parse_args()
     use_blind = bool(args.blind or BLIND)
-    out_file = args.out if args.out is not None else (DEFAULT_BLIND_OUTPUT if use_blind else DEFAULT_OUTPUT)
-    build_docx(blind=use_blind, out_path=out_file)
+    use_solo = bool(args.solo and not use_blind)
+    if args.out is not None:
+        out_file = args.out
+    elif use_blind:
+        out_file = DEFAULT_BLIND_OUTPUT
+    elif use_solo:
+        out_file = DEFAULT_SOLO_OUTPUT
+    else:
+        out_file = DEFAULT_OUTPUT
+    build_docx(blind=use_blind, solo=use_solo, out_path=out_file)
