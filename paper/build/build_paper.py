@@ -29,7 +29,7 @@ GAMBAR_DIR = ROOT / "paper" / "gambar"
 OUTPUT_DIR = ROOT / "paper" / "output"
 DEFAULT_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine.docx"
 DEFAULT_BLIND_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine_BLIND.docx"
-DEFAULT_SOLO_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine_Solo.docx"
+DEFAULT_SOLO_OUTPUT = OUTPUT_DIR / "Paper_VoxCampus_JCosine_F1D02410018_Muhammad_Rizky_Hisyam.docx"
 GITHUB_URL_RE = re.compile(r"https?://github\.com/ikyy29/ProjekBC_FrontEnd", re.I)
 BLIND_LINK_TEXT = "[link dihapus untuk review buta]"
 
